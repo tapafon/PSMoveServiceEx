@@ -1274,7 +1274,7 @@ bool PSEyeVideoCapture::open(int index)
 		{
 			return true;
 		}
-
+#ifdef WIN32
 		// Keep track of the camera index. Necessary for CLEyeDriver only.
 		// non -1 m_index is used as a CL Eye Driver check elsewhere.
 		if (usingCLEyeDriver())
@@ -1298,7 +1298,7 @@ bool PSEyeVideoCapture::open(int index)
 				return cv::VideoCapture::open(index);
 			}
 		}
-
+#else
 		// PS3EYE-specific camera capture if available, else use base class open()
 
 		//###HipsterSloth $TODO
@@ -1306,11 +1306,12 @@ bool PSEyeVideoCapture::open(int index)
 		// We don't officially support anything but the PS3Eye camera at the moment
 		// and it's currently confusing debugging other peoples camera issues with 
 		// this code path in place (random web cams getting opened)
-		//if (!isOpened())
-		//{
-		//    std::cout << "Attempting cv::VideoCapture::open(index)" << std::endl;
-		//    return cv::VideoCapture::open(index);
-		//}
+		// if (!isOpened())
+		// {
+		//     std::cout << "Attempting cv::VideoCapture::open(index)" << std::endl;
+		//     return cv::VideoCapture::open(index);
+		// }
+#endif
 	}
 
 	if (m_iVideoCaptureType == eVideoCaptureType::CaptureType_VIRTUAL || m_iVideoCaptureType == eVideoCaptureType::CaptureType_ALL)

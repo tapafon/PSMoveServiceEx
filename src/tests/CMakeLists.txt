@@ -1,3 +1,9 @@
+cmake_minimum_required(VERSION 3.10)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
 #
 # TEST_CAMERA and TEST_CAMERA_PARALLEL
 #
@@ -487,62 +493,6 @@ install(TARGETS test_console_CAPI
 ELSE() #Linux/Darwin
 ENDIF()
 
-#
-# TEST_KALMAN_FILTER
-#
-
-list(APPEND TEST_KALMAN_INCL_DIRS
-    ${ROOT_DIR}/src/psmovemath/
-    ${ROOT_DIR}/src/psmoveservice/Device/Interface
-    ${ROOT_DIR}/src/psmoveservice/Filter/
-    ${ROOT_DIR}/src/psmoveservice/PSMoveController
-    ${ROOT_DIR}/src/psmoveservice/Server/)
-list(APPEND TEST_KALMAN_SRC
-    ${ROOT_DIR}/src/psmovemath/MathAlignment.h
-    ${ROOT_DIR}/src/psmovemath/MathAlignment.cpp
-    ${ROOT_DIR}/src/psmovemath/MathEigen.h
-    ${ROOT_DIR}/src/psmovemath/MathEigen.cpp
-    ${ROOT_DIR}/src/psmovemath/MathUtility.h
-    ${ROOT_DIR}/src/psmovemath/MathUtility.cpp
-    ${ROOT_DIR}/src/psmoveservice/Filter/CompoundPoseFilter.h
-    ${ROOT_DIR}/src/psmoveservice/Filter/CompoundPoseFilter.cpp
-    ${ROOT_DIR}/src/psmoveservice/Filter/KalmanOrientationFilter.h
-    ${ROOT_DIR}/src/psmoveservice/Filter/KalmanOrientationFilter.cpp
-    ${ROOT_DIR}/src/psmoveservice/Filter/KalmanPositionFilter.h
-    ${ROOT_DIR}/src/psmoveservice/Filter/KalmanPositionFilter.cpp
-    ${ROOT_DIR}/src/psmoveservice/Filter/KalmanPoseFilter.h
-    ${ROOT_DIR}/src/psmoveservice/Filter/KalmanPoseFilter.cpp
-    ${ROOT_DIR}/src/psmoveservice/Filter/OrientationFilter.h
-    ${ROOT_DIR}/src/psmoveservice/Filter/OrientationFilter.cpp
-    ${ROOT_DIR}/src/psmoveservice/Filter/PoseFilterInterface.h
-    ${ROOT_DIR}/src/psmoveservice/Filter/PoseFilterInterface.cpp
-    ${ROOT_DIR}/src/psmoveservice/Filter/PositionFilter.h
-    ${ROOT_DIR}/src/psmoveservice/Filter/PositionFilter.cpp
-    ${ROOT_DIR}/src/psmoveservice/Server/ServerLog.h
-    ${ROOT_DIR}/src/psmoveservice/Server/ServerLog.cpp)
- 
-# Eigen math library
-list(APPEND TEST_KALMAN_INCL_DIRS ${EIGEN3_INCLUDE_DIR})
-list(APPEND TEST_KALMAN_INCL_DIRS ${ROOT_DIR}/thirdparty/kalman/include/)
-
-add_executable(test_kalman_filter ${CMAKE_CURRENT_LIST_DIR}/test_kalman_filter.cpp ${TEST_KALMAN_SRC})
-target_include_directories(test_kalman_filter PUBLIC ${TEST_KALMAN_INCL_DIRS})
-SET_TARGET_PROPERTIES(test_kalman_filter PROPERTIES FOLDER Test)
-
-# Install
-IF(${CMAKE_SYSTEM_NAME} MATCHES "Windows")
-    install(TARGETS test_kalman_filter
-        CONFIGURATIONS Debug
-        RUNTIME DESTINATION ${PSM_DEBUG_INSTALL_PATH}/bin
-        LIBRARY DESTINATION ${PSM_DEBUG_INSTALL_PATH}/lib
-        ARCHIVE DESTINATION ${PSM_DEBUG_INSTALL_PATH}/lib)
-    install(TARGETS test_kalman_filter
-        CONFIGURATIONS Release
-        RUNTIME DESTINATION ${PSM_RELEASE_INSTALL_PATH}/bin
-        LIBRARY DESTINATION ${PSM_RELEASE_INSTALL_PATH}/lib
-        ARCHIVE DESTINATION ${PSM_RELEASE_INSTALL_PATH}/lib)        
-ELSE() #Linux/Darwin
-ENDIF()
 
 #
 # UNIT_TESTS

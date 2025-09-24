@@ -39,6 +39,15 @@ public:
 const int PS3EyeTrackerConfig::CONFIG_VERSION = 7;
 const int PS3EyeTrackerConfig::LENS_CALIBRATION_VERSION= 1;
 
+namespace cv {
+	enum VideoCaptureModes {
+		CAP_MODE_BGR = 0,
+		CAP_MODE_RGB = 1,
+		CAP_MODE_GRAY = 2,
+		CAP_MODE_YUYV = 3
+	};
+}
+
 PS3EyeTrackerConfig::PS3EyeTrackerConfig(const std::string &fnamebase)
     : PSMoveConfig(fnamebase)
     , is_valid(false)
@@ -471,8 +480,8 @@ IDeviceInterface::ePollResult PS3EyeTracker::poll()
 				}
 				else
 				{
-					CaptureData->frameWidth = VideoCapture->get(CV_CAP_PROP_FRAME_WIDTH);
-					CaptureData->frameHeight = VideoCapture->get(CV_CAP_PROP_FRAME_HEIGHT);
+					CaptureData->frameWidth = VideoCapture->get(cv::CAP_PROP_FRAME_WIDTH);
+					CaptureData->frameHeight = VideoCapture->get(cv::CAP_PROP_FRAME_HEIGHT);
 
 					// New data available. Keep iterating.
 					result = IControllerInterface::_PollResultSuccessNewData;

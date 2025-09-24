@@ -99,14 +99,14 @@ public:
     static ClientConnectionPtr create(
         IServerNetworkEventListener* network_event_listener,
         asio::io_service& io_service_ref,
-        udp::socket& udp_socket_ref, 
+        udp::socket& udp_socket_ref,
         ServerRequestHandler &request_handler_ref)
     {
         return ClientConnectionPtr(
             new ClientConnection(
-                network_event_listener, 
-                io_service_ref, 
-                udp_socket_ref, 
+                network_event_listener,
+                io_service_ref,
+                udp_socket_ref,
                 request_handler_ref));
     }
 
@@ -127,7 +127,7 @@ public:
         m_connection_started= true;
         m_connection_stopped= false;
 
-        // Send the connection ID to the client 
+        // Send the connection ID to the client
         // so that it can send it back to us to establish a UDP connection
         send_connection_info();
 
@@ -144,20 +144,20 @@ public:
             if (m_tcp_socket.is_open())
             {
                 boost::system::error_code error;
-                
+
                 m_tcp_socket.shutdown(asio::socket_base::shutdown_both, error);
                 if (error)
                 {
                     SERVER_LOG_ERROR("ClientConnection::stop") << "Unable to shut down the tcp socket: " << error.value();
                 }
-                
+
                 m_tcp_socket.close(error);
                 if (error)
                 {
                     SERVER_LOG_ERROR("ClientConnection::stop") << "Unable to close the tcp socket: " << error.value();
                 }
             }
-            
+
             m_connection_stopped= true;
             m_has_pending_tcp_write= false;
             m_has_pending_udp_write= false;
@@ -173,8 +173,8 @@ public:
 
     void bind_udp_remote_endpoint(const udp::endpoint &connecting_remote_endpoint)
     {
-        SERVER_LOG_DEBUG("ClientConnection::bind_udp_remote_endpoint") << "Binding connection_id " 
-            << m_connection_id << " to UDP remote endpoint " 
+        SERVER_LOG_DEBUG("ClientConnection::bind_udp_remote_endpoint") << "Binding connection_id "
+            << m_connection_id << " to UDP remote endpoint "
             << connecting_remote_endpoint.address().to_string() << ":"
             << connecting_remote_endpoint.port();
 
@@ -234,7 +234,7 @@ public:
                     // Start an asynchronous operation to send a heartbeat message.
                     // NOTE: Even if the write completes immediate, the callback will only be called from io_service::poll()
                     boost::asio::async_write(
-                        m_tcp_socket, 
+                        m_tcp_socket,
                         boost::asio::buffer(m_response_write_buffer),
                         boost::bind(&ClientConnection::handle_write_response_complete, this, _1));
                 }
@@ -247,7 +247,7 @@ public:
 
         return write_in_progress;
     }
-    
+
     void add_device_data_frame_to_write_queue(DeviceOutputDataFramePtr data_frame)
     {
         m_pending_dataframes.push_back(data_frame);
@@ -288,7 +288,7 @@ public:
                     }
                     else
                     {
-                        SERVER_LOG_ERROR("ClientConnection::start_udp_write_queued_device_data_frame") 
+                        SERVER_LOG_ERROR("ClientConnection::start_udp_write_queued_device_data_frame")
                             << "DataFrame too big to fit in packet!";
                     }
                 }
@@ -326,7 +326,7 @@ private:
 
     deque<ResponsePtr> m_pending_responses;
     deque<DeviceOutputDataFramePtr> m_pending_dataframes;
-    
+
     bool m_connection_started;
     bool m_connection_stopped;
     bool m_has_pending_tcp_write;
@@ -335,7 +335,7 @@ private:
     ClientConnection(
         IServerNetworkEventListener *network_event_listener,
         asio::io_service& io_service_ref,
-        udp::socket& udp_socket_ref , 
+        udp::socket& udp_socket_ref ,
         ServerRequestHandler &request_handler_ref)
         : m_network_event_listener(network_event_listener)
         , m_connection_id(next_connection_id)
@@ -362,7 +362,7 @@ private:
 
     void send_connection_info()
     {
-        SERVER_LOG_INFO("ClientConnection::send_connection_info") 
+        SERVER_LOG_INFO("ClientConnection::send_connection_info")
             << "Sending connection id to client " << m_connection_id;
 
         ResponsePtr response(new PSMoveProtocol::Response);
@@ -378,24 +378,24 @@ private:
 
     void start_tcp_read_request_header()
     {
-        SERVER_LOG_DEBUG("ClientConnection::start_tcp_read_request_header") 
+        SERVER_LOG_DEBUG("ClientConnection::start_tcp_read_request_header")
             << "Start TCP header read on connection id to client " << m_connection_id;
 
         m_request_read_buffer.resize(HEADER_SIZE);
         asio::async_read(
-            m_tcp_socket, 
+            m_tcp_socket,
             asio::buffer(m_request_read_buffer),
             boost::bind(
-                &ClientConnection::handle_tcp_read_request_header, 
+                &ClientConnection::handle_tcp_read_request_header,
                 shared_from_this(),
                 asio::placeholders::error));
     }
 
     void handle_tcp_read_request_header(const boost::system::error_code& error)
     {
-        if (!error) 
+        if (!error)
         {
-            SERVER_LOG_DEBUG("ClientConnection::handle_tcp_read_request_header") 
+            SERVER_LOG_DEBUG("ClientConnection::handle_tcp_read_request_header")
                 << "Read TCP request header on connection id " << m_connection_id;
             SERVER_LOG_DEBUG("    ") << show_hex(m_request_read_buffer);
 
@@ -415,7 +415,7 @@ private:
         }
         else
         {
-            SERVER_LOG_ERROR("ClientConnection::handle_tcp_read_request_header") 
+            SERVER_LOG_ERROR("ClientConnection::handle_tcp_read_request_header")
                 << "Failed to read header on connection " << m_connection_id << ": " << error.message();
             stop();
         }
@@ -423,7 +423,7 @@ private:
 
     void start_tcp_read_request_body(unsigned msg_len)
     {
-        SERVER_LOG_DEBUG("ClientConnection::start_tcp_read_request_body") 
+        SERVER_LOG_DEBUG("ClientConnection::start_tcp_read_request_body")
             << "Start TCP request body read on connection id to client " << m_connection_id;
 
         // m_readbuf already contains the header in its first HEADER_SIZE
@@ -431,18 +431,18 @@ private:
         // read into the body.
         //
         m_request_read_buffer.resize(HEADER_SIZE + msg_len);
-        asio::mutable_buffers_1 buf = asio::buffer(&m_request_read_buffer[HEADER_SIZE], msg_len);
+        asio::mutable_buffer buf = asio::buffer(&m_request_read_buffer[HEADER_SIZE], msg_len);
         asio::async_read(
             m_tcp_socket, buf,
             boost::bind(
-                &ClientConnection::handle_tcp_read_request_body, 
+                &ClientConnection::handle_tcp_read_request_body,
                 shared_from_this(),
                 asio::placeholders::error));
     }
 
     void handle_tcp_read_request_body(const boost::system::error_code& error)
     {
-        if (!error) 
+        if (!error)
         {
             SERVER_LOG_DEBUG("ClientConnection::handle_tcp_read_request_body")
                 << "Read request body on connection" << m_connection_id;
@@ -453,14 +453,14 @@ private:
         }
         else
         {
-            SERVER_LOG_ERROR("ClientConnection::handle_tcp_read_request_body") 
+            SERVER_LOG_ERROR("ClientConnection::handle_tcp_read_request_body")
                 << "Failed to read body on connection " << m_connection_id << ": " << error.message();
             stop();
         }
     }
 
     // Called when enough data was read into m_readbuf for a complete request
-    // message. 
+    // message.
     // Parse the request, execute it and send back a response.
     //
     void handle_tcp_request()
@@ -469,11 +469,11 @@ private:
         {
             RequestPtr request = m_packed_request.get_msg();
 
-            SERVER_LOG_DEBUG("ClientConnection::handle_tcp_request") 
-                << "Handle request type " << request->request_id() 
+            SERVER_LOG_DEBUG("ClientConnection::handle_tcp_request")
+                << "Handle request type " << request->request_id()
                 << " on connection id to client " << m_connection_id;
 
-            ResponsePtr response = m_request_handler_ref.handle_request(m_connection_id, request);            
+            ResponsePtr response = m_request_handler_ref.handle_request(m_connection_id, request);
             if (response)
             {
                 add_tcp_response_to_write_queue(response);
@@ -483,7 +483,7 @@ private:
         }
         else
         {
-            SERVER_LOG_ERROR("ClientConnection::handle_tcp_request") 
+            SERVER_LOG_ERROR("ClientConnection::handle_tcp_request")
                 << "Failed to parse request on connection " << m_connection_id;
             stop();
         }
@@ -496,7 +496,7 @@ private:
 
         if (!ec)
         {
-            SERVER_LOG_DEBUG("ClientConnection::handle_write_response_complete") 
+            SERVER_LOG_DEBUG("ClientConnection::handle_write_response_complete")
                 << "Sent TCP response on connection id " << m_connection_id;
 
             // no longer is there a pending write
@@ -510,7 +510,7 @@ private:
         }
         else
         {
-            SERVER_LOG_ERROR("ClientConnection::handle_write_response_complete") 
+            SERVER_LOG_ERROR("ClientConnection::handle_write_response_complete")
                 << "Error sending request on connection " << m_connection_id << ": " << ec.message();
             stop();
         }
@@ -523,7 +523,7 @@ private:
 
         if (!ec)
         {
-            SERVER_LOG_TRACE("ClientConnection::handle_udp_write_device_data_frame_complete") 
+            SERVER_LOG_TRACE("ClientConnection::handle_udp_write_device_data_frame_complete")
                 << "Sent UDP data frame on connection id " << m_connection_id;
 
             // no longer is there a pending write
@@ -534,7 +534,7 @@ private:
         }
         else
         {
-            SERVER_LOG_ERROR("ClientConnection::handle_udp_write_device_data_frame_complete") 
+            SERVER_LOG_ERROR("ClientConnection::handle_udp_write_device_data_frame_complete")
                 << "Error sending data frame on connection " << m_connection_id << ": " << ec.message();
 
             stop();
@@ -576,15 +576,15 @@ public:
     void start_connection_accept()
     {
         SERVER_LOG_DEBUG("ServerNetworkManager::start_tcp_accept") << "Start waiting for a new TCP connection";
-        
+
         // Create a new connection to handle a client.
-        // Passing a reference to a request handler to each connection poses no problem 
+        // Passing a reference to a request handler to each connection poses no problem
         // since the server is single-threaded.
-        ClientConnectionPtr new_connection = 
+        ClientConnectionPtr new_connection =
             ClientConnection::create(
-                this, 
-                m_tcp_acceptor.get_io_service(), 
-                m_udp_socket, 
+                this,
+                static_cast<asio::io_service &>(m_tcp_acceptor.get_executor().context()),
+                m_udp_socket,
                 m_request_handler_ref);
 
         // Add the connection to the list
@@ -596,7 +596,7 @@ public:
             new_connection->get_tcp_socket(),
             boost::bind(&ServerNetworkManagerImpl::handle_tcp_accept, this, new_connection, asio::placeholders::error));
 
-        
+
         // Asynchronously wait to accept a new udp clients
         // These should always come after a tcp connection is accepted
         start_udp_read_input_data_frame();
@@ -670,13 +670,13 @@ public:
 
         // Notifications have an invalid response ID
         response->set_request_id(-1);
-        
+
         if (entry != m_connections.end())
         {
             ClientConnectionPtr connection= entry->second;
 
-            SERVER_LOG_DEBUG("ServerNetworkManager::send_notification") 
-                << "Sending response_type " << response->type() 
+            SERVER_LOG_DEBUG("ServerNetworkManager::send_notification")
+                << "Sending response_type " << response->type()
                 << " to connection " << connection_id;
 
             connection->add_tcp_response_to_write_queue(response);
@@ -684,15 +684,15 @@ public:
         }
         else
         {
-            SERVER_LOG_DEBUG("ServerNetworkManager::send_notification") 
-                << "Can't send response_type " << response->type() 
+            SERVER_LOG_DEBUG("ServerNetworkManager::send_notification")
+                << "Can't send response_type " << response->type()
                 << " to a disconnected connection " << connection_id;
         }
     }
 
     void send_notification_to_all_clients(ResponsePtr response)
     {
-        SERVER_LOG_DEBUG("ServerNetworkManager::send_notification") 
+        SERVER_LOG_DEBUG("ServerNetworkManager::send_notification")
             << "Sending response_type " << response->type() << "to all clients";
 
         // Notifications have an invalid response ID
@@ -718,7 +718,7 @@ public:
         {
             ClientConnectionPtr connection= entry->second;
 
-            SERVER_LOG_TRACE("ServerNetworkManager::send_device_data_frame") 
+            SERVER_LOG_TRACE("ServerNetworkManager::send_device_data_frame")
                 << "Sending data_frame to connection " << connection_id;
 
             connection->add_device_data_frame_to_write_queue(data_frame);
@@ -727,7 +727,7 @@ public:
         }
         else
         {
-            SERVER_LOG_ERROR("ServerNetworkManager::send_device_data_frame") 
+            SERVER_LOG_ERROR("ServerNetworkManager::send_device_data_frame")
                 << "Can't send data_frame to unknown connection " << connection_id;
         }
     }
@@ -749,17 +749,17 @@ public:
 private:
     // Process and responds to incoming PSMoveService request
     ServerRequestHandler &m_request_handler_ref;
-    
+
     // Core i/o functionality for TCP/UDP sockets
     asio::io_service &m_io_service;
-    
+
     // Handles waiting for and accepting new TCP connections
     tcp::acceptor m_tcp_acceptor;
 
     // UDP socket shared amongst all of the client connections
     udp::socket m_udp_socket;
 
-    // The endpoint of the next connecting 
+    // The endpoint of the next connecting
     udp::endpoint m_udp_connecting_remote_endpoint;
 
     // A pending udp request from the client
@@ -777,19 +777,19 @@ private:
 
 protected:
     void handle_tcp_accept(ClientConnectionPtr connection, const boost::system::error_code& error)
-    {        
+    {
         // A new client has connected
         //
         if (!error)
         {
             SERVER_LOG_DEBUG("ServerNetworkManager::handle_tcp_accept") << "Accepting a new connection";
-            
+
             // Start the connection
             connection->start();
         }
         else
         {
-            SERVER_LOG_DEBUG("ServerNetworkManager::handle_tcp_accept") << 
+            SERVER_LOG_DEBUG("ServerNetworkManager::handle_tcp_accept") <<
                 "Failed to accept new connection: " << error.message();
 
             // Stop the failed connection
@@ -821,14 +821,14 @@ protected:
     {
         m_has_pending_udp_read= false;
 
-        if (!error) 
+        if (!error)
         {
             // Parse the incoming data frame
             handle_udp_data_frame_received();
         }
         else
         {
-            SERVER_LOG_ERROR("ServerNetworkManager::handle_udp_read_connection_id") 
+            SERVER_LOG_ERROR("ServerNetworkManager::handle_udp_read_connection_id")
                 << "Failed to receive UDP connection id: "<< error.message();
         }
 
@@ -836,7 +836,7 @@ protected:
         start_udp_read_input_data_frame();
     }
 
-    // Called when enough data was read into m_data_frame_read_buffer for a complete data frame message. 
+    // Called when enough data was read into m_data_frame_read_buffer for a complete data frame message.
     // Parse the data_frame and forward it on to the response handler.
     void handle_udp_data_frame_received()
     {
@@ -879,7 +879,7 @@ protected:
                 // Process the incoming data frame
                 m_request_handler_ref.handle_input_data_frame(data_frame);
             }
-            else 
+            else
             {
                 SERVER_LOG_ERROR("ServerNetworkManager::handle_udp_data_frame_received")
                     << "UDP client connected with INVALID connection_id: " << data_frame->connection_id();
@@ -896,21 +896,21 @@ protected:
 
     void start_udp_send_connection_result(bool success)
     {
-        SERVER_LOG_DEBUG("ServerNetworkManager::start_udp_send_connection_result") 
+        SERVER_LOG_DEBUG("ServerNetworkManager::start_udp_send_connection_result")
             << "Send result: " << success;
 
         m_udp_connection_result_write_buffer= success;
         m_udp_socket.async_send_to(
-            boost::asio::buffer(&m_udp_connection_result_write_buffer, sizeof(m_udp_connection_result_write_buffer)), 
+            boost::asio::buffer(&m_udp_connection_result_write_buffer, sizeof(m_udp_connection_result_write_buffer)),
             m_udp_connecting_remote_endpoint,
             boost::bind(&ServerNetworkManagerImpl::handle_udp_write_connection_result, this, boost::asio::placeholders::error));
     }
 
     void handle_udp_write_connection_result(const boost::system::error_code& error)
     {
-        if (error) 
+        if (error)
         {
-            SERVER_LOG_ERROR("ServerNetworkManager::handle_udp_write_connection_result") 
+            SERVER_LOG_ERROR("ServerNetworkManager::handle_udp_write_connection_result")
                 << "Failed to send UDP connection response: "<< error.message();
         }
 
@@ -926,13 +926,13 @@ protected:
 
             if (connection->start_udp_write_queued_device_data_frame())
             {
-                SERVER_LOG_TRACE("ServerNetworkManager::start_udp_queued_data_frame_write") 
+                SERVER_LOG_TRACE("ServerNetworkManager::start_udp_queued_data_frame_write")
                     << "Send queued UDP data on connection id: " << iter->first;
 
-                // Don't start a write on any other connection until this one is finished 
+                // Don't start a write on any other connection until this one is finished
                 break;
             }
-        }        
+        }
     }
 
     bool has_queued_controller_data_frames_ready_to_start()
@@ -972,7 +972,7 @@ ServerNetworkManager::ServerNetworkManager()
 	m_cfg.load();
 
 	// Save the config back out in case it doesn't exist
-	m_cfg.save();	
+	m_cfg.save();
 }
 
 ServerNetworkManager::~ServerNetworkManager()

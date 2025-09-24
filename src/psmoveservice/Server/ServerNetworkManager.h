@@ -8,11 +8,13 @@
 //-- pre-declarations -----
 class ServerRequestHandler;
 
-namespace boost {
-    namespace asio {
-        class io_service;
-    }
-}
+// namespace boost {
+//     namespace asio {
+//         class io_service;
+//     }
+// }
+
+#include <boost/asio/io_service.hpp>
 
 //-- definitions -----
 class NetworkManagerConfig : public PSMoveConfig

@@ -562,6 +562,11 @@ public:
 
     // See if the system button was pressed this frame
     virtual bool getWasSystemButtonPressed() const = 0;
+
+	static CommonDeviceState::eDeviceType getDeviceTypeStatic()
+	{
+		return CommonDeviceState::INVALID_DEVICE_TYPE;
+	}
 };
 
 /// Abstract class for Tracker interface. Implemented Tracker classes

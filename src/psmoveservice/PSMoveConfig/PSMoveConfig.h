@@ -11,7 +11,8 @@ extern const struct CommonHSVColorRange *k_default_color_presets;
 //-- definitions -----
 class PSMoveConfig {
 public:
-    PSMoveConfig(const std::string &fnamebase = std::string("PSMoveConfig"));
+
+	PSMoveConfig(const std::string &fnamebase = std::string("PSMoveConfig"));
     void save();
     bool load();
     

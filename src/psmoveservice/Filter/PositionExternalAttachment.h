@@ -41,7 +41,11 @@ protected:
     struct ExternalAttachmentPositionFilterState *m_state;
 	struct PositionInterpolationState *m_interpolationState;
 
+#ifdef WIN32
 	HANDLE attachmentPipe;
+#else
+	int attachmentPipeFd;
+#endif
 	char pipeBuffer[512];
 	bool showMessage;
 

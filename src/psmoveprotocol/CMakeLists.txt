@@ -1,3 +1,7 @@
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
 set(PSMOVEPROTOCOL_LIBRARY_SRC)    # Container for source files
 set(PSMOVEPROTOCOL_INCLUDE_DIRS)   # Container for include directories
 set(PSMOVEPROTOCOL_REQUIRED_LIBS)  # Container for library dependencies

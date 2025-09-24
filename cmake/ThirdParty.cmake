@@ -147,6 +147,11 @@ IF(MSVC)
     # fix: fatal error C1128: number of sections exceeded object file format limit
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /bigobj")
 ENDIF()
+IF (NOT BOOST_ROOT)
+    SET(BOOST_ROOT "/./../boost_1_83_0/")
+    SET(BOOST_HEADERDIR "/./../boost_1_83_0/build/include")
+    SET(BOOST_LIBRARYDIR "/./../boost_1_83_0/build/lib")
+ENDIF()
 SET(Boost_DEBUG                OFF) #Switch this and next to ON for help debugging Boost problems.
 SET(Boost_DETAILED_FAILURE_MSG OFF)
 set(Boost_USE_STATIC_LIBS      ON) # only find static libs

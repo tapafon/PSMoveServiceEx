@@ -54,7 +54,11 @@ protected:
 	struct ExternalOrientationFilterState *m_state;
 	struct OrientationInterpolationState *m_interpolationState;
 
+#ifdef WIN32
 	HANDLE orientationPipe;
+#else
+	int orientationPipeFd;
+#endif
 	char pipeBuffer[128];
 	bool showMessage;
 

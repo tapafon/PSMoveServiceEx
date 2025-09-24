@@ -115,6 +115,8 @@ public:
 	bool legacy_require_factory_reset;
 };
 
+const int DeviceManagerConfig::CONFIG_VERSION;
+
 // DeviceManager - This is the interface used by PSMoveService
 DeviceManager *DeviceManager::m_instance= nullptr;
 

@@ -66,3 +66,5 @@ SetBuildVars_X64.bat
 !/misc/**
 
 *.kdev4
+/boost_1_83_0/
+/cmake-build-debug/

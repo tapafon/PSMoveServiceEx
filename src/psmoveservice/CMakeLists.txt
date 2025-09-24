@@ -1,4 +1,8 @@
-cmake_minimum_required(VERSION 3.0)
+cmake_minimum_required(VERSION 3.10)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
 # Dependencies
 set(PSMOVE_SERVICE_INCL_DIRS)
@@ -207,6 +211,8 @@ list(APPEND PSMOVESERVICE_SRC ${PSEYE_SRC})
 list(APPEND PSMOVE_SERVICE_INCL_DIRS ${PSEYE_INCLUDE_DIRS})
 list(APPEND PSMOVE_SERVICE_REQ_LIBS ${PSEYE_LIBRARIES})
 
+set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -Wl,--copy-dt-needed-entries")
+
 add_executable(PSMoveService ${PSMOVESERVICE_SRC})
 target_include_directories(PSMoveService PUBLIC ${PSMOVE_SERVICE_INCL_DIRS})
 target_link_libraries(PSMoveService ${PSMOVE_SERVICE_REQ_LIBS})
@@ -238,6 +244,16 @@ IF(${CMAKE_SYSTEM_NAME} MATCHES "Windows")
             FILES_MATCHING PATTERN "*.dll")            
     ENDIF()#ISWIN32
 ELSE() #Linux/Darwin
+    install(TARGETS PSMoveService
+            CONFIGURATIONS Debug
+            RUNTIME DESTINATION ${PSM_DEBUG_INSTALL_PATH}/bin
+            LIBRARY DESTINATION ${PSM_DEBUG_INSTALL_PATH}/lib
+            ARCHIVE DESTINATION ${PSM_DEBUG_INSTALL_PATH}/lib)
+    install(TARGETS PSMoveService
+            CONFIGURATIONS Release
+            RUNTIME DESTINATION ${PSM_RELEASE_INSTALL_PATH}/bin
+            LIBRARY DESTINATION ${PSM_RELEASE_INSTALL_PATH}/lib
+            ARCHIVE DESTINATION ${PSM_RELEASE_INSTALL_PATH}/lib)
 ENDIF()
 
 # On Windows builds we want to create an additional admin version of PSMS.

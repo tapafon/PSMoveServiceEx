@@ -282,7 +282,11 @@ static Eigen::Vector3f lowpass_filter_vector3f(
 ExternalOrientationFilter::ExternalOrientationFilter() :
 	m_state(new ExternalOrientationFilterState),
 	m_interpolationState(new OrientationInterpolationState),
+#ifdef WIN32
 	orientationPipe(INVALID_HANDLE_VALUE),
+#else
+	orientationPipeFd(-1),
+#endif
 	showMessage(true)
 {
 #ifdef WIN32
@@ -308,6 +312,12 @@ ExternalOrientationFilter::~ExternalOrientationFilter()
 		CloseHandle(orientationPipe);
 
 		orientationPipe = INVALID_HANDLE_VALUE;
+	}
+#else
+	if (orientationPipeFd >= 0)
+	{
+		::close(orientationPipeFd);
+		orientationPipeFd = -1;
 	}
 #endif
 	delete m_state;

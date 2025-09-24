@@ -331,7 +331,12 @@ static Eigen::Vector3f lowpass_prediction_vector3f(
 PositionExternalAttachmentFilter::PositionExternalAttachmentFilter() :
 	m_state(new ExternalAttachmentPositionFilterState),
 	m_interpolationState(new PositionInterpolationState),
-	attachmentPipe(INVALID_HANDLE_VALUE)
+#ifdef _WIN32
+	attachmentPipe(INVALID_HANDLE_VALUE),
+#else
+	attachmentPipeFd(-1),
+#endif
+	showMessage(true)
 {
 #ifdef WIN32
 	localeInvariant = _create_locale(LC_NUMERIC, "C");
@@ -356,6 +361,12 @@ PositionExternalAttachmentFilter::~PositionExternalAttachmentFilter()
 		CloseHandle(attachmentPipe);
 
 		attachmentPipe = INVALID_HANDLE_VALUE;
+	}
+#else
+	if (attachmentPipeFd >= 0)
+	{
+		::close(attachmentPipeFd);
+		attachmentPipeFd = -1;
 	}
 #endif
     delete m_state;
